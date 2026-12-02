@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@import "./motion.css";
+
+/*
+ * Rijal Al-Fajr design tokens.
+ * Brand palette from the master prompt; `primary-ink` is a slightly darker
+ * brand green used behind white text so it meets WCAG AA (4.5:1).
+ */
+@theme {
+  --color-primary: #178a43;
+  --color-primary-ink: #137a3b;
+  --color-primary-hover: #0f6a33;
+  --color-primary-deep: #0f5c2e;
+  --color-bright: #22a04b;
+  --color-accent: #f28c28;
+  --color-accent-hover: #e57e1b;
+  --color-accent-ink: #8a4b0b;
+  --color-mint: #e3f4e8;
+  --color-peach: #ffebd6;
+  --color-ink: #13261c;
+  --color-ink-2: #2f4237;
+  --color-muted: #4b5e53;
+  --color-line: #e4ede7;
+  --color-line-2: #d6e4da;
+  --color-canvas: #fbfcfa;
+  --color-soft: #f2f8f4;
+  --color-admin: #f4f7f5;
+  --color-danger: #b42318;
+  --color-danger-soft: #fde8e6;
+
+  --font-sans: var(--font-jakarta), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--font-plex-arabic), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-naskh: var(--font-naskh), serif;
+
+  --radius-card: 20px;
+  --radius-field: 12px;
+
+  --shadow-soft: 0 1px 2px rgb(19 38 28 / 0.04), 0 8px 24px rgb(19 38 28 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(19 38 28 / 0.04), 0 16px 40px rgb(19 38 28 / 0.08);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic);
+  }
+
+  /* Arabic needs more line height and no negative tracking. */
+  html[dir="rtl"] p {
+    line-height: 1.9;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility tight {
+  letter-spacing: -0.025em;
+
+  [dir="rtl"] & {
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+}
+
+/* Mirror directional icons (arrows, chevrons) in right-to-left layouts. */
+@utility flip-rtl {
+  [dir="rtl"] & {
+    transform: scaleX(-1);
+  }
+}
+
+@utility pattern-dots {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(23 138 67 / 0.16) 1px, transparent 0) 0 0 / 16px 16px,
+    linear-gradient(135deg, #e3f4e8 0%, #f4f9f5 50%, #ffebd6 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

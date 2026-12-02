@@ -1,0 +1,31 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Rijal Al-Fajr//Campaign//AR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:rijal-al-fajr-2026-12-03@rijalalfajr
+DTSTAMP:20261201T000000Z
+DTSTART:20261203T013000Z
+DTEND:20261203T030000Z
+SUMMARY:حملة رجال الفجر — صلاة الفجر (Rijaal Al Faj
+ r campaign)
+DESCRIPTION:صلاة الفجر جماعةً في المساجد المشا
+ ركة. Fajr in congregation at the participating mosques. https://rijalal
+ fajr.online/ar/campaign
+LOCATION:Hargeisa & Burco — participating mosques
+URL:https://rijalalfajr.online/ar/campaign
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:غداً حملة رجال الفجر — Tomorrow: Rijaal Al F
+ ajr campaign
+TRIGGER:-PT8H
+END:VALARM
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:حان وقت الاستعداد لصلاة الفجر — Time
+  to get ready for Fajr
+TRIGGER:-PT30M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

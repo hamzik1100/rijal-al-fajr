@@ -1,0 +1,304 @@
+/*
+ * Motion for the whole site: calm, like dawn. CSS only, no library.
+ *
+ * Rules:
+ * - Everything lives inside `prefers-reduced-motion: no-preference`, so people
+ *   who ask for less motion simply get the finished page.
+ * - Decorative motion always ends. Nothing loops forever.
+ * - Keyframes only describe where an element starts from, and use `backwards`.
+ *   The resting state is the normal page, so nothing can get stuck hidden.
+ * - Entrances use `transform`; Tailwind's hover effects use `translate` and
+ *   `scale`. They are separate properties and never fight each other.
+ *
+ * Classes:
+ *   rise         children enter one after another when the page opens
+ *   rise-item    a single element enters when the page opens
+ *   reveal       an element appears as it is scrolled into view
+ *   reveal-grid  the same for each child of a grid or list
+ *   scene        clips decoration. Use it instead of overflow-hidden around
+ *                anything that moves with scrolling: overflow-hidden creates a
+ *                scroll container, and view() would then follow that instead
+ *                of the page.
+ */
+
+:root {
+  --ease-dawn: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.scene {
+  overflow: hidden;
+}
+
+@supports (overflow: clip) {
+  .scene {
+    overflow: clip;
+  }
+}
+
+/* Pre-dawn sky over the home hero. It is invisible unless it is animating. */
+.dawn-veil {
+  opacity: 0;
+  background:
+    radial-gradient(circle at 12% 18%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 27% 34%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 41% 12%, #fff 0 1.5px, transparent 2px),
+    radial-gradient(circle at 58% 27%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 73% 9%, #fff 0 2px, transparent 2.5px),
+    radial-gradient(circle at 86% 30%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 94% 15%, #fff 0 1.5px, transparent 2px),
+    linear-gradient(180deg, rgb(15 92 46 / 0.3) 0%, rgb(15 92 46 / 0.18) 55%, rgb(242 140 40 / 0.12) 100%);
+}
+
+/* Stars on the cover of a mosque that has no photo yet. */
+.cover-stars {
+  background:
+    radial-gradient(circle at 10% 22%, rgb(255 246 230 / 0.9) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 24% 12%, rgb(255 246 230 / 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 38% 8%, rgb(255 246 230 / 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 63% 14%, rgb(255 246 230 / 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle at 78% 9%, rgb(255 246 230 / 0.9) 0 1.4px, transparent 2px),
+    radial-gradient(circle at 91% 26%, rgb(255 246 230 / 0.8) 0 1px, transparent 1.6px);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes sun-up {
+  from {
+    opacity: 0;
+    transform: translateY(110px);
+  }
+}
+
+@keyframes glow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes pin-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(3px);
+  }
+}
+
+@keyframes dot-pulse {
+  from {
+    box-shadow: 0 0 0 0 rgb(34 160 75 / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 11px rgb(34 160 75 / 0);
+  }
+}
+
+/* Draws an outline. Needs pathLength="1" on the shape. */
+@keyframes draw-line {
+  from {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pattern-turn {
+  from {
+    rotate: -24deg;
+  }
+  to {
+    rotate: 24deg;
+  }
+}
+
+@keyframes tick-in {
+  from {
+    opacity: 0;
+    transform: translateY(-40%);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* ------------------------------------------------------ opening a page */
+  .rise > *,
+  .rise-item {
+    animation: rise-in 700ms var(--ease-dawn) backwards;
+  }
+  .rise > :nth-child(2) {
+    animation-delay: 70ms;
+  }
+  .rise > :nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .rise > :nth-child(4) {
+    animation-delay: 210ms;
+  }
+  .rise > :nth-child(5) {
+    animation-delay: 280ms;
+  }
+  .rise > :nth-child(n + 6) {
+    animation-delay: 350ms;
+  }
+
+  /* ------------------------------------------------- home hero: daybreak */
+  .dawn-veil {
+    animation: fade-out 2.2s ease-in-out backwards;
+  }
+  .dawn-sun {
+    animation: sun-up 2.6s var(--ease-dawn) 200ms backwards;
+  }
+  .dawn-glow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: glow-in 2.8s var(--ease-dawn) 300ms backwards;
+  }
+  .dawn-dot {
+    animation: dot-pulse 1.6s ease-out 1s 3;
+  }
+
+  /* The light on a mosque cover comes on once. */
+  .cover-glow {
+    transform-origin: 50% 100%;
+    animation: glow-in 1.8s var(--ease-dawn) 200ms backwards;
+  }
+
+  .map-area {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glow-in 900ms var(--ease-dawn) 700ms backwards;
+  }
+  .map-pin {
+    animation: pin-drop 650ms ease-out 900ms backwards;
+  }
+  .map-pin:nth-child(2) {
+    animation-delay: 1050ms;
+  }
+  .map-pin:nth-child(3) {
+    animation-delay: 1200ms;
+  }
+
+  /* ------------------------------------------------- geometric ornament */
+  .pattern-mark :is(rect, circle) {
+    animation: draw-line 2.4s ease-in-out backwards;
+  }
+  .pattern-mark :nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .pattern-mark :nth-child(3) {
+    animation-delay: 300ms;
+  }
+  .pattern-mark :nth-child(4) {
+    animation-delay: 450ms;
+  }
+
+  /* ------------------------------------------------------------ feedback */
+  .tick-in {
+    animation: tick-in 450ms var(--ease-dawn) backwards;
+  }
+  .pop-in {
+    animation: pop-in 300ms var(--ease-dawn) backwards;
+  }
+  .menu-in {
+    animation: menu-in 220ms var(--ease-dawn) backwards;
+  }
+
+  /* Questions open smoothly where the browser can animate to "auto". */
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 300ms var(--ease-dawn),
+        opacity 300ms ease-out,
+        content-visibility 300ms allow-discrete;
+    }
+    details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  /* Forward arrows lean the way they point. lucide-react adds this class. */
+  .lucide-arrow-right {
+    transition: translate 250ms var(--ease-dawn);
+  }
+  @media (hover: hover) {
+    :is(a, button, .group):hover .lucide-arrow-right {
+      translate: 4px 0;
+    }
+    [dir="rtl"] :is(a, button, .group):hover .lucide-arrow-right {
+      translate: -4px 0;
+    }
+  }
+
+  /* ----------------------------------------------------------- scrolling */
+  /* Follows the scroll position. Other browsers show the content as normal. */
+  @supports (animation-timeline: view()) {
+    .reveal,
+    .reveal-grid > * {
+      animation: rise-in ease-out backwards;
+      animation-timeline: view();
+      animation-range: cover 0px cover 160px;
+    }
+
+    /* Cards in the same row arrive one after another. */
+    @media (min-width: 64rem) {
+      .reveal-grid > :nth-child(3n + 2) {
+        animation-range: cover 35px cover 195px;
+      }
+      .reveal-grid > :nth-child(3n) {
+        animation-range: cover 70px cover 230px;
+      }
+    }
+
+    /* Never leave keyboard focus on something that is still faded. */
+    .reveal:focus-within,
+    .reveal-grid > :focus-within {
+      animation: none;
+    }
+
+    .pattern-mark {
+      animation: pattern-turn linear both;
+      animation-timeline: view();
+    }
+  }
+}

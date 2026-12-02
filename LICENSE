@@ -1,0 +1,58 @@
+Copyright (c) 2026 Hamze (https://github.com/hamzik1100). All rights reserved.
+
+This repository is public so that people can see how Rijal Al-Fajr
+(https://rijalalfajr.online) is built. It is not open source.
+
+1. What this covers
+   The source code, interface design, original artwork (including the
+   Rijal Al-Fajr banner, social preview and mosque cover), original text,
+   screenshots of the site and documentation in this repository ("the
+   Work"), except the third-party material described in section 3.
+
+2. What is not allowed
+   Except where applicable law or GitHub's Terms of Service allow it, no one
+   may use, copy, modify, publish, distribute, deploy, sublicense or sell the
+   Work, or any part of it, without prior written permission from the
+   copyright holder. GitHub's Terms of Service let other GitHub users view
+   and fork public repositories on GitHub. No other permission is granted.
+
+3. Third-party material
+   Nothing here claims ownership of, or changes the rights in, material that
+   belongs to others. Their owners keep their rights, and their own terms
+   apply. This includes:
+   - software packages the project depends on, fonts, icons, and any
+     third-party code or template files included here;
+   - campaign posters, and the names, logos and photos of mosques and
+     organisations, including where they appear in screenshots;
+   - map data and styles from OpenStreetMap contributors, OpenMapTiles and
+     OpenFreeMap;
+   - verses of the Qur'an, hadith and other classical narrations.
+
+4. No warranty
+   The Work is provided "as is", without warranty of any kind, express or
+   implied. To the extent the law allows, the copyright holder is not liable
+   for any claim, damages or other liability arising from the Work.
+
+5. Permission
+   To ask for permission, contact the copyright holder at
+   https://github.com/hamzik1100
+
+6. Website
+   https://rijalalfajr.online
+
+-------------------------------------------------------------------------
+ملخص بالعربية (النص الإنجليزي أعلاه هو المعتمد)
+
+حقوق النشر © 2026 Hamze (https://github.com/hamzik1100). جميع الحقوق محفوظة.
+
+هذا المستودع متاح للاطّلاع على طريقة بناء منصّة رجال الفجر
+(https://rijalalfajr.online)، وليس مشروعًا مفتوح المصدر. لا يجوز استخدام
+الشيفرة أو التصميم أو الرسومات أو النصوص الأصلية أو نسخها أو تعديلها أو نشرها
+أو تشغيلها أو بيعها دون إذنٍ كتابي من صاحب الحقوق، إلا ما يسمح به القانون أو
+شروط استخدام GitHub.
+
+أمّا ملصقات الحملة، وصور المساجد وأسماؤها وشعارات الجهات، وبيانات الخرائط،
+والخطوط والأيقونات والحزم البرمجية، فحقوقها لأصحابها. وآيات القرآن الكريم
+والأحاديث والآثار لا يدّعي أحدٌ ملكيتها.
+
+يُقدَّم العمل «كما هو» دون أي ضمان.
