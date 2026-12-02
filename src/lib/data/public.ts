@@ -23,7 +23,15 @@ export type MosqueCard = {
   address: Json | null;
   cityName: Json | null;
   imagePath: string | null;
+  /** False for OpenStreetMap mosques the city team has not checked yet. */
+  verified: boolean;
+  /** "team", or where an imported mosque came from ("openstreetmap", "overture"). */
+  source: string;
+  /** The imported element: an OSM element ("way/123") or an Overture place ("overture:…"). */
+  osmRef: string | null;
 };
+/** A town that has mosques on the public map, with how many. */
+export type MosqueCity = { id: string; slug: string; name: Json; count: number };
 export type GroupCard = {
   id: string;
   slug: string;
@@ -134,6 +142,9 @@ function toMosqueCard(m: {
   city_name: Json | null;
   address: Json | null;
   main_image_path: string | null;
+  is_verified: boolean | null;
+  source: string | null;
+  source_ref: string | null;
 }): MosqueCard {
   return {
     id: m.id ?? "",
@@ -144,12 +155,48 @@ function toMosqueCard(m: {
     address: m.address,
     cityName: m.city_name,
     imagePath: m.main_image_path,
+    verified: m.is_verified !== false,
+    source: m.source ?? "team",
+    osmRef: m.source_ref,
   };
 }
 
-const MOSQUE_CARD_COLUMNS = "id, slug, name, district_name, neighborhood_name, city_name, address, main_image_path";
+const MOSQUE_CARD_COLUMNS = "id, slug, name, district_name, neighborhood_name, city_name, address, main_image_path, is_verified, source, source_ref";
 
-export async function listMosques(opts: { district?: string; q?: string; page?: number }): Promise<{ items: MosqueCard[]; total: number }> {
+/** URL-friendly town key from its English (or Arabic) name, e.g. "Tog Wajaale" → "tog-wajaale". */
+function townSlug(name: Json | null, id: string): string {
+  const label = name && typeof name === "object" && !Array.isArray(name) ? String(name.en ?? name.ar ?? "") : "";
+  const slug = label
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug || id.slice(0, 8);
+}
+
+/**
+ * Towns with published mosques, busiest first. Read from the public mosque view
+ * (visitors can only read active cities from the cities table itself).
+ */
+export async function getMosqueCities(): Promise<MosqueCity[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("mosques", "cities");
+  const db = createPublicClient();
+  if (!db) return [];
+  const { data } = await db.from("public_mosques").select("city_id, city_name").limit(5000);
+  const byId = new Map<string, MosqueCity>();
+  for (const r of data ?? []) {
+    if (!r.city_id) continue;
+    const c = byId.get(r.city_id);
+    if (c) c.count += 1;
+    else byId.set(r.city_id, { id: r.city_id, slug: townSlug(r.city_name, r.city_id), name: r.city_name ?? {}, count: 1 });
+  }
+  return [...byId.values()].sort((a, b) => b.count - a.count || a.slug.localeCompare(b.slug));
+}
+
+export async function listMosques(opts: { city?: string; district?: string; q?: string; page?: number }): Promise<{ items: MosqueCard[]; total: number }> {
   "use cache";
   cacheLife("minutes");
   cacheTag("mosques");
@@ -159,6 +206,11 @@ export async function listMosques(opts: { district?: string; q?: string; page?: 
   const page = Math.max(1, opts.page ?? 1);
   let query = db.from("public_mosques").select(MOSQUE_CARD_COLUMNS, { count: "exact" });
 
+  if (opts.city) {
+    const city = (await getMosqueCities()).find((c) => c.slug === opts.city);
+    if (!city) return { items: [], total: 0 };
+    query = query.eq("city_id", city.id);
+  }
   if (opts.district) {
     const district = (await getDistricts()).find((d) => d.slug === opts.district);
     if (!district) return { items: [], total: 0 };
@@ -171,8 +223,11 @@ export async function listMosques(opts: { district?: string; q?: string; page?: 
     query = query.or(`name->>ar.ilike.*${safe}*,name->>en.ilike.*${safe}*`);
   }
 
+  // Verified mosques first, then the rest by name.
   const { data, count } = await query
+    .order("is_verified", { ascending: false })
     .order("verified_at", { ascending: false, nullsFirst: false })
+    .order("slug")
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   return { items: (data ?? []).map(toMosqueCard), total: count ?? 0 };
 }
@@ -195,9 +250,11 @@ export async function getLatestMosques(limit = 3): Promise<MosqueCard[]> {
   cacheTag("mosques");
   const db = createPublicClient();
   if (!db) return [];
+  // Only mosques the city team has verified: the home page calls them "verified".
   const { data } = await db
     .from("public_mosques")
     .select(MOSQUE_CARD_COLUMNS)
+    .eq("is_verified", true)
     .order("verified_at", { ascending: false, nullsFirst: false })
     .limit(limit);
   return (data ?? []).map(toMosqueCard);

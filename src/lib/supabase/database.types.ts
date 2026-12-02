@@ -836,6 +836,8 @@ export type Database = {
           name: Json
           neighborhood_id: string | null
           slug: string
+          source: Database["public"]["Enums"]["mosque_source"]
+          source_ref: string | null
           updated_at: string
           verification_status: Database["public"]["Enums"]["verification_status"]
           verified_at: string | null
@@ -864,6 +866,8 @@ export type Database = {
           name: Json
           neighborhood_id?: string | null
           slug: string
+          source?: Database["public"]["Enums"]["mosque_source"]
+          source_ref?: string | null
           updated_at?: string
           verification_status?: Database["public"]["Enums"]["verification_status"]
           verified_at?: string | null
@@ -892,6 +896,8 @@ export type Database = {
           name?: Json
           neighborhood_id?: string | null
           slug?: string
+          source?: Database["public"]["Enums"]["mosque_source"]
+          source_ref?: string | null
           updated_at?: string
           verification_status?: Database["public"]["Enums"]["verification_status"]
           verified_at?: string | null
@@ -1542,6 +1548,7 @@ export type Database = {
           district_name: Json | null
           facilities: Json | null
           id: string | null
+          is_verified: boolean | null
           imam_name: string | null
           lat: number | null
           lng: number | null
@@ -1551,6 +1558,8 @@ export type Database = {
           neighborhood_id: string | null
           neighborhood_name: Json | null
           slug: string | null
+          source: string | null
+          source_ref: string | null
           updated_at: string | null
           verified_at: string | null
         }
@@ -1690,6 +1699,7 @@ export type Database = {
       join_policy: "open" | "approval"
       member_status: "pending" | "active"
       message_status: "new" | "read" | "replied" | "archived"
+      mosque_source: "team" | "openstreetmap" | "overture"
       request_status: "pending" | "approved" | "rejected" | "changes_requested"
       story_status: "draft" | "review" | "published" | "archived"
       verification_status:
@@ -1858,6 +1868,7 @@ export const Constants = {
       join_policy: ["open", "approval"],
       member_status: ["pending", "active"],
       message_status: ["new", "read", "replied", "archived"],
+      mosque_source: ["team", "openstreetmap", "overture"],
       request_status: ["pending", "approved", "rejected", "changes_requested"],
       story_status: ["draft", "review", "published", "archived"],
       verification_status: [

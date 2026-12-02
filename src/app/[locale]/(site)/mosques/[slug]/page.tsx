@@ -1,4 +1,4 @@
-import { Building2, Check, CheckCircle2, ExternalLink, Mail, MapPin, Megaphone, Navigation, Phone, ShieldCheck, User } from "lucide-react";
+import { Building2, Check, CheckCircle2, CircleDashed, ExternalLink, Mail, MapPin, Megaphone, Navigation, Phone, ShieldCheck, User } from "lucide-react";
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -110,10 +110,17 @@ async function MosqueProfile({ slug }: { slug: string }) {
       {/* Title */}
       <header className="flex flex-wrap items-start justify-between gap-5">
         <div className="flex flex-col gap-2.5">
-          <span className="inline-flex items-center gap-1.5 self-start rounded-lg bg-mint px-2.5 py-1 text-[13px] font-bold text-primary-ink">
-            <ShieldCheck className="size-4" aria-hidden="true" />
-            {tCards("verified")}
-          </span>
+          {mosque.verified ? (
+            <span className="inline-flex items-center gap-1.5 self-start rounded-lg bg-mint px-2.5 py-1 text-[13px] font-bold text-primary-ink">
+              <ShieldCheck className="size-4" aria-hidden="true" />
+              {tCards("verified")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 self-start rounded-lg bg-peach px-2.5 py-1 text-[13px] font-bold text-accent-ink">
+              <CircleDashed className="size-4" aria-hidden="true" />
+              {tCards("unverified")}
+            </span>
+          )}
           <h1 className="tight text-[clamp(32px,4vw,48px)] leading-tight font-extrabold">{name}</h1>
           <span className="inline-flex items-center gap-2 text-base text-muted">
             <MapPin className="size-[18px]" aria-hidden="true" />
@@ -127,7 +134,8 @@ async function MosqueProfile({ slug }: { slug: string }) {
           />
         </div>
         <div className="flex flex-wrap items-start gap-2.5">
-          {FEATURES.accounts ? (
+          {/* Only verified mosques can be chosen (the database refuses the others). */}
+          {!mosque.verified ? null : FEATURES.accounts ? (
             <ChooseMosqueButton mosqueId={mosque.id} />
           ) : (
             <a href="#choose" className={buttonVariants({ size: "sm", variant: "accent" })}>
@@ -241,7 +249,30 @@ async function MosqueProfile({ slug }: { slug: string }) {
           <div className="rounded-[var(--radius-card)] border border-line bg-white p-4">
             <ShareButtons title={name} />
           </div>
-          {!FEATURES.accounts && (
+          {!mosque.verified && (
+            <section className="flex flex-col gap-2.5 rounded-[var(--radius-card)] border border-[#FBDDBD] bg-[#FFF7EE] p-5">
+              <h2 className="flex items-center gap-2 font-extrabold text-[#3B2A16]">
+                <CircleDashed className="size-[18px] text-accent-ink" aria-hidden="true" />
+                {mosque.source === "overture" ? t("overtureTitle") : t("osmTitle")}
+              </h2>
+              <p className="text-[14.5px] leading-relaxed text-[#5A3409]">{mosque.source === "overture" ? t("overtureBody") : t("osmBody")}</p>
+              {mosque.source === "openstreetmap" && mosque.osmRef && (
+                <a
+                  href={`https://www.openstreetmap.org/${mosque.osmRef}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center gap-1.5 self-start font-bold text-accent-ink"
+                >
+                  <ExternalLink className="size-4" aria-hidden="true" />
+                  {t("osmLink")}
+                </a>
+              )}
+              <p className="text-[12.5px] text-[#5A3409]">
+                {mosque.source === "overture" ? t("overtureCredit") : "© OpenStreetMap contributors"}
+              </p>
+            </section>
+          )}
+          {!FEATURES.accounts && mosque.verified && (
             <div id="choose" className="scroll-mt-24">
               <ChooseMosqueForm mosqueId={mosque.id} mosqueName={name} />
             </div>

@@ -50,7 +50,7 @@ The site is in Arabic (the default, right to left) and English.
 
 | | Feature | What it does |
 |---|---|---|
-| 🕌 | **Mosque finder** | Verified mosques on an interactive map, with search, district filters, directions and an optional "use my location". |
+| 🕌 | **Mosque finder** | Mosques across Somaliland on an interactive map, with search, town and district filters, directions and an optional "use my location". Verified mosques are marked apart from those still waiting to be checked. |
 | 📣 | **Fajr campaign** | The campaign date with a countdown, opening time, the expected Fajr time, a WhatsApp group, an add-to-calendar file and posters. |
 | 📖 | **Virtues of Fajr** | Qur'an verses, hadith and sayings of the Companions about Fajr, each with its reference. |
 | 🌙 | **Fajr Stories** | Stories from the Sunnah, the Companions and the early Muslims, with the narration, its source and a short lesson kept clearly apart. |
@@ -186,6 +186,7 @@ supabase db query --remote "insert into public.user_roles (user_id, role) select
 ## 🙏 Credits
 
 - Map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by [OpenFreeMap](https://openfreemap.org) and [OpenMapTiles](https://openmaptiles.org).
+- Many mosque names and locations come from OpenStreetMap (ODbL) and [Overture Maps](https://overturemaps.org) (data from Meta, CDLA Permissive 2.0). The site marks them “not verified yet” until the city team checks them.
 - Campaign posters and mosque photos belong to the campaign organisers, the mosques and the people who took them.
 - Fonts from Google Fonts, icons from [Lucide](https://lucide.dev), and the open-source packages listed in `package.json`, each under its own licence.
 

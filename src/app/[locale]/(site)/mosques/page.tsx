@@ -11,7 +11,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { FALLBACK_VIEW } from "@/components/map/map-config";
 import { MosqueMap } from "@/components/map/mosque-map";
-import { getDistricts, getMapCities, listMosques, PAGE_SIZE } from "@/lib/data/public";
+import { getDistricts, getMapCities, getMosqueCities, listMosques, PAGE_SIZE } from "@/lib/data/public";
 import { localized } from "@/lib/i18n/localized";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,12 +42,16 @@ export default function MosquesPage({ searchParams }: { searchParams: SearchPara
 
 async function MosqueResults({ searchParams }: { searchParams: SearchParams }) {
   const [sp, t, tc, locale] = await Promise.all([searchParams, getTranslations("Mosques"), getTranslations("Common"), getLocale()]);
+  const city = first(sp.city)?.slice(0, 60);
   const district = first(sp.district);
   const q = first(sp.q)?.slice(0, 80);
   const page = Math.max(1, Number(first(sp.page)) || 1);
 
-  const [districts, { items, total }] = await Promise.all([getDistricts(), listMosques({ district, q, page })]);
-  const filtering = !!(district || q);
+  const [districts, cities, { items, total }] = await Promise.all([getDistricts(), getMosqueCities(), listMosques({ city, district, q, page })]);
+  const filtering = !!(city || district || q);
+  // District chips only make sense inside the town they belong to.
+  const cityId = cities.find((c) => c.slug === city)?.id;
+  const shownDistricts = districts.filter((d) => (cityId ? d.cityId === cityId : cities[0] && d.cityId === cities[0].id));
 
   return (
     <>
@@ -65,19 +69,36 @@ async function MosqueResults({ searchParams }: { searchParams: SearchParams }) {
             className="min-h-12 w-full rounded-[var(--radius-field)] border border-transparent bg-[#F4F8F5] ps-12 pe-3.5 text-base focus:border-primary focus:outline-none"
           />
         </label>
+        {cities.length > 1 && (
+          <label className="flex flex-[0_1_220px] items-center">
+            <span className="sr-only">{t("cityFilter")}</span>
+            <select
+              name="city"
+              defaultValue={city ?? ""}
+              className="min-h-12 w-full rounded-[var(--radius-field)] border border-line-2 bg-white px-3 text-[15px] font-semibold"
+            >
+              <option value="">{t("allCities")}</option>
+              {cities.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {localized(c.name, locale)} ({c.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <button type="submit" className={buttonVariants()}>
           {tc("search")}
         </button>
       </form>
 
-      {districts.length > 0 && (
+      {shownDistricts.length > 0 && (!city || city === cities[0]?.slug) && (
         <FilterChips
           label={t("districtFilter")}
           base="/mosques"
           param="district"
           current={district}
-          keep={{ q }}
-          options={[{ label: t("allDistricts") }, ...districts.map((d) => ({ value: d.slug, label: localized(d.name, locale) }))]}
+          keep={{ q, city }}
+          options={[{ label: t("allDistricts") }, ...shownDistricts.map((d) => ({ value: d.slug, label: localized(d.name, locale) }))]}
         />
       )}
 
@@ -106,14 +127,15 @@ async function MosqueResults({ searchParams }: { searchParams: SearchParams }) {
         />
       )}
 
-      <Pagination base="/mosques" page={page} total={total} pageSize={PAGE_SIZE} query={{ district, q }} />
+      <Pagination base="/mosques" page={page} total={total} pageSize={PAGE_SIZE} query={{ city, district, q }} />
     </>
   );
 }
 
 async function MapSection() {
-  const [cities, districts, locale] = await Promise.all([getMapCities(), getDistricts(), getLocale()]);
-  const city = cities[0] ?? null;
+  const [mapCities, mosqueCities, districts, locale] = await Promise.all([getMapCities(), getMosqueCities(), getDistricts(), getLocale()]);
+  // Start in the main active city (Hargeisa); visitors can switch town or see all of Somaliland.
+  const city = mapCities.find((c) => c.slug === "hargeisa") ?? mapCities[0] ?? null;
   const center =
     city?.lat != null && city.lng != null
       ? { lat: city.lat, lng: city.lng, zoom: 12.5 }
@@ -122,7 +144,8 @@ async function MapSection() {
     <MosqueMap
       cityId={city?.id ?? null}
       center={center}
-      districts={districts.filter((d) => !city || d.cityId === city.id).map((d) => ({ id: d.id, label: localized(d.name, locale) }))}
+      cities={mosqueCities.map((c) => ({ id: c.id, label: localized(c.name, locale), count: c.count }))}
+      districts={districts.map((d) => ({ id: d.id, label: localized(d.name, locale), cityId: d.cityId }))}
     />
   );
 }

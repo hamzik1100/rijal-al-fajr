@@ -12,7 +12,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import {
   getAllCitiesForExpansion,
-  getDistricts,
+  getMosqueCities,
   getEventCategories,
   getLatestMosques,
   getStoryCategories,
@@ -33,7 +33,7 @@ const HERITAGE_HOME = STORY_ERAS.flatMap((era) => HERITAGE_STORIES.find((s) => s
 
 export default async function HomePage() {
   const [t, tc, locale] = await Promise.all([getTranslations("Home"), getTranslations("Campaign"), getLocale()]);
-  const [mosques, groups, stories, storyCategories, events, eventCategories, cities, districts] = await Promise.all([
+  const [mosques, groups, stories, storyCategories, events, eventCategories, cities, towns] = await Promise.all([
     getLatestMosques(4),
     FEATURES.community ? listGroups({ limit: 3 }) : { items: [], total: 0 },
     listStories({ limit: 3 }),
@@ -41,7 +41,7 @@ export default async function HomePage() {
     FEATURES.events ? listEvents({ limit: 3 }) : { items: [], total: 0 },
     getEventCategories(),
     getAllCitiesForExpansion(),
-    getDistricts(),
+    getMosqueCities(),
   ]);
   // Our mosques' own stories come first; sourced stories fill the rest of the row.
   const heritageStories = HERITAGE_HOME.slice(0, Math.max(0, 3 - stories.items.length));
@@ -88,7 +88,7 @@ export default async function HomePage() {
               role="search"
               className="flex flex-col gap-3 rounded-[22px] border border-line bg-white/95 p-4 shadow-[0_18px_40px_rgb(19_38_28/0.08)] backdrop-blur sm:p-5"
             >
-              <div className={cn("grid grid-cols-1 gap-3", districts.length > 0 && "sm:grid-cols-2")}>
+              <div className={cn("grid grid-cols-1 gap-3", towns.length > 1 && "sm:grid-cols-2")}>
                 <label className="flex flex-col gap-1.5 text-[13px] font-bold text-muted">
                   {t("searchLabel")}
                   <input
@@ -98,18 +98,18 @@ export default async function HomePage() {
                     className="min-h-12 rounded-[var(--radius-field)] border border-line-2 bg-white px-3.5 text-base font-normal text-ink focus:border-primary focus:outline-none"
                   />
                 </label>
-                {districts.length > 0 && (
+                {towns.length > 1 && (
                   <label className="flex flex-col gap-1.5 text-[13px] font-bold text-muted">
-                    {t("districtLabel")}
+                    {t("cityLabel")}
                     <select
-                      name="district"
+                      name="city"
                       defaultValue=""
                       className="min-h-12 rounded-[var(--radius-field)] border border-line-2 bg-white px-3 text-base font-normal text-ink focus:border-primary focus:outline-none"
                     >
-                      <option value="">{t("allDistricts")}</option>
-                      {districts.map((d) => (
-                        <option key={d.id} value={d.slug}>
-                          {localized(d.name, locale)}
+                      <option value="">{t("allCities")}</option>
+                      {towns.map((c) => (
+                        <option key={c.id} value={c.slug}>
+                          {localized(c.name, locale)} ({c.count})
                         </option>
                       ))}
                     </select>
@@ -398,26 +398,42 @@ export default async function HomePage() {
         <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-9 px-4 py-[clamp(64px,8vw,104px)] sm:px-6">
           <SectionHeading eyebrow={t("citiesEyebrow")} title={t("citiesTitle")} tone="white" />
           <ul className="reveal-grid grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-            {cities.map((c) => (
-              <li
-                key={c.slug}
-                className={cn(
-                  "flex flex-col gap-2.5 rounded-[18px] p-5",
-                  c.isActive ? "bg-primary-ink text-white shadow-[0_12px_28px_rgb(23_138_67/0.25)]" : "border border-line bg-white",
-                )}
-              >
-                <Building2 className="size-6" aria-hidden="true" />
-                <span className="text-lg font-extrabold">{localized(c.name, locale)}</span>
-                <span
-                  className={cn(
-                    "self-start rounded-full px-2.5 py-1 text-[12.5px] font-bold",
-                    c.isActive ? "bg-accent text-ink" : "bg-[#F1F6F2] text-muted",
+            {cities.map((c) => {
+              const count = towns.find((town) => town.slug === c.slug)?.count ?? 0;
+              const body = (
+                <>
+                  <Building2 className="size-6" aria-hidden="true" />
+                  <span className="text-lg font-extrabold">{localized(c.name, locale)}</span>
+                  {count > 0 && <span className={cn("text-sm font-semibold", c.isActive ? "text-white/85" : "text-muted")}>{t("mosqueCount", { count })}</span>}
+                  <span
+                    className={cn(
+                      "mt-auto self-start rounded-full px-2.5 py-1 text-[12.5px] font-bold",
+                      c.isActive ? "bg-accent text-ink" : count > 0 ? "bg-mint text-primary-ink" : "bg-[#F1F6F2] text-muted",
+                    )}
+                  >
+                    {c.isActive ? t("live") : count > 0 ? t("onMap") : t("soon")}
+                  </span>
+                </>
+              );
+              const box = cn(
+                "flex h-full flex-col gap-2.5 rounded-[18px] p-5",
+                c.isActive ? "bg-primary-ink text-white shadow-[0_12px_28px_rgb(23_138_67/0.25)]" : "border border-line bg-white",
+              );
+              return (
+                <li key={c.slug}>
+                  {count > 0 ? (
+                    <Link
+                      href={`/mosques?city=${c.slug}`}
+                      className={cn(box, "transition-[box-shadow,translate] duration-300 hover:-translate-y-0.5 hover:shadow-[var(--shadow-lift)] motion-reduce:hover:translate-y-0")}
+                    >
+                      {body}
+                    </Link>
+                  ) : (
+                    <div className={box}>{body}</div>
                   )}
-                >
-                  {c.isActive ? t("live") : t("soon")}
-                </span>
-              </li>
-            ))}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </section>

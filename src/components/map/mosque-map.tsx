@@ -16,7 +16,7 @@ import { MAP_COLORS, MAP_FONT_BOLD } from "./map-config";
 import { useMapLibre } from "./use-maplibre";
 import { useOptionalLocation } from "./use-optional-location";
 
-type Selected = { slug: string; name: Json; district: Json; neighborhood: Json | null };
+type Selected = { slug: string; name: Json; district: Json; neighborhood: Json | null; city: Json | null; verified: boolean };
 type Suggestion = { id: string; slug: string; name: Json; district: Json; distance: number | null; sameNeighborhood: boolean };
 type FeatureCollection = GeoFeatureCollection<Point>;
 
@@ -36,11 +36,15 @@ function parseL10n(v: unknown): Json {
 export function MosqueMap({
   cityId,
   center,
+  cities,
   districts,
 }: {
+  /** The town the map opens on; null shows all of Somaliland. */
   cityId: string | null;
   center: { lat: number; lng: number; zoom: number };
-  districts: { id: string; label: string }[];
+  /** Towns that have mosques on the map, busiest first. */
+  cities: { id: string; label: string; count: number }[];
+  districts: { id: string; label: string; cityId: string }[];
 }) {
   const t = useTranslations("Map");
   const locale = useLocale();
@@ -53,7 +57,9 @@ export function MosqueMap({
   const location = useOptionalLocation();
   const userMarkerRef = useRef<Marker | null>(null);
 
+  const [city, setCity] = useState(cityId ?? "");
   const [district, setDistrict] = useState("");
+  const cityDistricts = districts.filter((d) => d.cityId === city);
   const [count, setCount] = useState<number | null>(null);
   const [dataError, setDataError] = useState(false);
   const [selected, setSelected] = useState<Selected | null>(null);
@@ -99,7 +105,13 @@ export function MosqueMap({
       type: "circle",
       source: "mosques",
       filter: ["!", ["has", "point_count"]],
-      paint: { "circle-color": MAP_COLORS.primary, "circle-radius": 9, "circle-stroke-width": 3, "circle-stroke-color": MAP_COLORS.white },
+      // Verified: solid green. From OpenStreetMap, not verified yet: white with a green ring.
+      paint: {
+        "circle-color": ["case", ["==", ["get", "verified"], false], MAP_COLORS.white, MAP_COLORS.primary],
+        "circle-radius": 9,
+        "circle-stroke-width": 3,
+        "circle-stroke-color": ["case", ["==", ["get", "verified"], false], MAP_COLORS.primary, MAP_COLORS.white],
+      },
     });
     map.addLayer({
       id: "mosque-selected",
@@ -120,7 +132,14 @@ export function MosqueMap({
     const onPoint = (e: MapLayerMouseEvent) => {
       const p = e.features?.[0]?.properties;
       if (!p) return;
-      setSelected({ slug: String(p.slug), name: parseL10n(p.name), district: parseL10n(p.district), neighborhood: parseL10n(p.neighborhood) });
+      setSelected({
+        slug: String(p.slug),
+        name: parseL10n(p.name),
+        district: parseL10n(p.district),
+        neighborhood: parseL10n(p.neighborhood),
+        city: parseL10n(p.city),
+        verified: p.verified !== false,
+      });
     };
     map.on("click", "clusters", onCluster);
     map.on("click", "mosque-point", onPoint);
@@ -137,12 +156,12 @@ export function MosqueMap({
     let cancelled = false;
     const supabase = createClient();
 
-    supabase.rpc("map_boundaries", { p_city: cityId ?? undefined }).then(({ data }) => {
+    supabase.rpc("map_boundaries", { p_city: city || undefined }).then(({ data }) => {
       if (!cancelled && data) (map.getSource("boundaries") as GeoJSONSource | undefined)?.setData(data as never);
     });
 
     supabase
-      .rpc("mosques_geojson", { p_city: cityId ?? undefined, p_district: district || undefined })
+      .rpc("mosques_geojson", { p_city: city || undefined, p_district: district || undefined })
       .then(({ data, error }) => {
         if (cancelled) return;
         if (error || !data) {
@@ -163,7 +182,7 @@ export function MosqueMap({
     return () => {
       cancelled = true;
     };
-  }, [status, mapRef, libRef, cityId, district]);
+  }, [status, mapRef, libRef, city, district]);
 
   // --- highlight the selected mosque
   useEffect(() => {
@@ -219,6 +238,28 @@ export function MosqueMap({
     <section aria-label={t("regionLabel")} className="flex flex-col gap-3">
       {/* Controls */}
       <div className="flex flex-wrap items-center gap-2.5">
+        {cities.length > 1 && (
+          <label className="flex items-center gap-2 text-sm font-bold">
+            <span className="sr-only">{t("city")}</span>
+            <select
+              value={city}
+              onChange={(e) => {
+                setCity(e.target.value);
+                setDistrict("");
+                setSelected(null);
+              }}
+              className="min-h-11 max-w-[60vw] rounded-[var(--radius-field)] border border-line-2 bg-white px-3 text-[15px] font-semibold"
+            >
+              <option value="">{t("allCities")}</option>
+              {cities.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label} ({c.count})
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {cityDistricts.length > 0 && (
         <label className="flex items-center gap-2 text-sm font-bold">
           <span className="sr-only">{t("district")}</span>
           <select
@@ -230,13 +271,14 @@ export function MosqueMap({
             className="min-h-11 rounded-[var(--radius-field)] border border-line-2 bg-white px-3 text-[15px] font-semibold"
           >
             <option value="">{t("allDistricts")}</option>
-            {districts.map((d) => (
+            {cityDistricts.map((d) => (
               <option key={d.id} value={d.id}>
                 {d.label}
               </option>
             ))}
           </select>
         </label>
+        )}
         {location.state === "located" ? (
           <Button variant="accent" size="sm" onClick={clearLocation}>
             <X className="size-4" aria-hidden="true" />
@@ -296,8 +338,10 @@ export function MosqueMap({
               <span className="flex min-w-0 flex-1 flex-col">
                 <strong className="truncate">{localized(selected.name, locale)}</strong>
                 <span className="truncate text-[13.5px] text-muted">
-                  {[localized(selected.neighborhood, locale), localized(selected.district, locale)].filter(Boolean).join(" · ")}
+                  {[localized(selected.neighborhood, locale), localized(selected.district, locale)].filter(Boolean).join(" · ") ||
+                    localized(selected.city, locale)}
                 </span>
+                {!selected.verified && <span className="text-[12.5px] font-bold text-accent-ink">{t("notVerified")}</span>}
               </span>
               <Link href={`/mosques/${selected.slug}`} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-primary-ink">
                 {t("view")}
@@ -350,6 +394,16 @@ export function MosqueMap({
                 <li className="flex gap-2">
                   <Navigation className="mt-0.5 size-4 shrink-0 text-primary-ink" aria-hidden="true" />
                   {t("howLocation")}
+                </li>
+              </ul>
+              <ul className="flex flex-col gap-1.5 text-[13px] font-semibold text-ink-2">
+                <li className="flex items-center gap-2">
+                  <span className="size-3.5 shrink-0 rounded-full border-2 border-white bg-primary shadow-[0_0_0_1px_var(--color-primary)]" aria-hidden="true" />
+                  {t("legendVerified")}
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-3.5 shrink-0 rounded-full border-[3px] border-primary bg-white" aria-hidden="true" />
+                  {t("legendOsm")}
                 </li>
               </ul>
               <p className={cn("mt-auto rounded-xl bg-soft px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-2")}>{t("privacy")}</p>

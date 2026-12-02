@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Building2, CalendarDays, MapPin, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Building2, CalendarDays, CircleDashed, MapPin, ShieldCheck, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { InterestButton } from "@/components/account/member-actions";
 import { Link } from "@/i18n/navigation";
@@ -23,10 +23,17 @@ export function MosqueCardView({ mosque }: { mosque: MosqueCard }) {
     <article className={`${cardClass} relative`}>
       <div className="relative">
         <MosqueImage path={mosque.imagePath} name={name} className="aspect-[16/10]" />
-        <span className="absolute top-3.5 start-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[12.5px] font-bold text-primary-ink">
-          <ShieldCheck className="size-3.5" aria-hidden="true" />
-          {t("verified")}
-        </span>
+        {mosque.verified ? (
+          <span className="absolute top-3.5 start-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[12.5px] font-bold text-primary-ink">
+            <ShieldCheck className="size-3.5" aria-hidden="true" />
+            {t("verified")}
+          </span>
+        ) : (
+          <span className="absolute top-3.5 start-3.5 inline-flex items-center gap-1.5 rounded-full bg-white px-2.5 py-1.5 text-[12.5px] font-bold text-accent-ink">
+            <CircleDashed className="size-3.5" aria-hidden="true" />
+            {t("unverified")}
+          </span>
+        )}
       </div>
       <div className="flex flex-1 flex-col gap-2.5 p-[22px]">
         <h3 className="text-[19px] font-extrabold">
