@@ -7,6 +7,10 @@
 <p dir="rtl"><b>معاً للفجر، وبالمحبة نبني مجتمعاً أقوى</b></p>
 <p dir="ltr"><i>Together for Fajr. Stronger through community.</i></p>
 
+<h2>🌐 <a href="https://rijalalfajr.online">rijalalfajr.online</a></h2>
+
+<p>Made by <b>Hamze</b> · <a href="https://github.com/hamzik1100">@hamzik1100</a></p>
+
 [![Website](https://img.shields.io/badge/website-rijalalfajr.online-178A43?style=for-the-badge&logo=googlechrome&logoColor=white)](https://rijalalfajr.online)
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)](https://nextjs.org)
@@ -15,9 +19,9 @@
 [![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_RLS-3FCF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![Arabic + English](https://img.shields.io/badge/Arabic_%2B_English-RTL-F28C28)](https://rijalalfajr.online)
-[![License: All rights reserved](https://img.shields.io/badge/license-All_rights_reserved-8A4B0B)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-178A43)](LICENSE)
 
-[**🌐 Website**](https://rijalalfajr.online) · [Features](#-features) · [Screenshots](#-screenshots) · [Tech stack](#-tech-stack) · [Getting started](#-getting-started) · [Copyright](#-copyright)
+[**🌐 Website**](https://rijalalfajr.online) · [Features](#-features) · [Screenshots](#-screenshots) · [Tech stack](#-tech-stack) · [Getting started](#-getting-started) · [License](#-license)
 
 </div>
 
@@ -103,7 +107,7 @@ The site is in Arabic (the default, right to left) and English.
 ## 🚀 Getting started
 
 > [!NOTE]
-> This repository is public to read, but it is **not open source**. Running or reusing it beyond reading needs written permission. See [Copyright](#-copyright).
+> The code is open source under the [MIT License](LICENSE). Campaign posters, mosque photos and other third-party material are not covered by it; see [License](#-license).
 
 ```bash
 npm install
@@ -185,15 +189,17 @@ supabase db query --remote "insert into public.user_roles (user_id, role) select
 - Campaign posters and mosque photos belong to the campaign organisers, the mosques and the people who took them.
 - Fonts from Google Fonts, icons from [Lucide](https://lucide.dev), and the open-source packages listed in `package.json`, each under its own licence.
 
-## © Copyright
+## 📄 License
 
-**© 2026 Hamze ([@hamzik1100](https://github.com/hamzik1100)). All rights reserved.**
+**[MIT](LICENSE) © 2026 Hamze ([@hamzik1100](https://github.com/hamzik1100))**
 
-This repository is public so that people can see how the project is built. It is **not open source**: please do not copy, reuse, publish or deploy it without written permission. Third-party material (posters, mosque photos, logos, map data and software packages) belongs to its own owners. The full terms are in [LICENSE](LICENSE).
+Rijal Al-Fajr was made by Hamze. The code is open source: you may use, change and share it, as long as you keep the copyright notice and the licence text in [LICENSE](LICENSE).
+
+The MIT License covers the code, the interface and the original artwork made for this project. It does **not** cover third-party material, which keeps its owners' rights: campaign posters, mosque photos, the names and logos of mosques and organisations, map data, fonts, icons and software packages. Verses of the Qur'an, hadith and other classical narrations belong to no one.
 
 <div dir="rtl">
 
-**© 2026 Hamze — جميع الحقوق محفوظة.** المستودع متاح للاطّلاع، وليس مشروعًا مفتوح المصدر، فلا يجوز نسخه أو إعادة استخدامه أو نشره أو تشغيله دون إذنٍ كتابي. أمّا ملصقات الحملة وصور المساجد والشعارات وبيانات الخرائط والحزم البرمجية فحقوقها لأصحابها. التفاصيل في ملف [LICENSE](LICENSE).
+**رخصة [MIT](LICENSE) © 2026 Hamze.** صنع منصّةَ رجال الفجر Hamze، وشيفرتها مفتوحة المصدر: يجوز استخدامها وتعديلها ونشرها بشرط الإبقاء على إشعار حقوق النشر ونصّ الرخصة. ولا تشمل الرخصةُ ملصقاتِ الحملة وصورَ المساجد وأسماءَ الجهات وشعاراتِها وبياناتِ الخرائط والخطوطَ والأيقونات والحزمَ البرمجية، فحقوقها لأصحابها.
 
 </div>
 
